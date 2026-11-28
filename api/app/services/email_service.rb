@@ -19,7 +19,7 @@ class EmailService
         html: order_confirmation_html(order)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Order confirmation email sent to #{order.customer_email} (Order ##{order.id})"
       { success: true, message_id: response["id"] }
@@ -42,7 +42,7 @@ class EmailService
     # Include both global admins AND location-specific admin (if configured).
     # Global admins should always receive new-order alerts regardless of location config.
     settings = SiteSetting.instance
-    admin_emails = (settings.order_notification_emails || [ "shimizutechnology@gmail.com" ]).map(&:downcase).uniq
+    admin_emails = (settings.order_notification_emails || [ "admin@shimizu-technology.com" ]).map(&:downcase).uniq
 
     location = order.location
     if location&.admin_email.present? && !admin_emails.include?(location.admin_email.downcase)
@@ -57,7 +57,7 @@ class EmailService
         html: admin_notification_html(order)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Admin notification email sent (Order ##{order.id})"
       { success: true, message_id: response["id"] }
@@ -90,7 +90,7 @@ class EmailService
         html: order_shipped_html(order)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Shipped notification email sent to #{order.customer_email} (Order ##{order.order_number})"
       { success: true, message_id: response["id"] }
@@ -120,7 +120,7 @@ class EmailService
         html: order_ready_html(order)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Ready for pickup email sent to #{order.customer_email} (Order ##{order.order_number})"
       { success: true, message_id: response["id"] }
@@ -153,7 +153,7 @@ class EmailService
         html: refund_notification_html(order, amount_formatted, reason, refund_date)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Refund notification email sent to #{order.customer_email} (Order ##{order.order_number})"
       { success: true, message_id: response["id"] }
@@ -242,7 +242,7 @@ class EmailService
     begin
       # Send to site admin emails (same as order notifications)
       settings = SiteSetting.instance
-      admin_emails = settings.order_notification_emails || [ "shimizutechnology@gmail.com" ]
+      admin_emails = settings.order_notification_emails || [ "admin@shimizu-technology.com" ]
 
       params = {
         from: from_address,
@@ -252,7 +252,7 @@ class EmailService
         html: contact_notification_html(submission)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Contact form notification sent (from: #{submission.email}, subject: #{submission.subject})"
       { success: true, message_id: response["id"] }
@@ -285,7 +285,7 @@ class EmailService
         html: catering_inquiry_confirmation_html(inquiry)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
       Rails.logger.info "✅ Catering inquiry confirmation sent to #{inquiry.contact_email} (Inquiry ##{inquiry.id})"
       { success: true, message_id: response["id"] }
     rescue Resend::Error => e
@@ -308,7 +308,7 @@ class EmailService
     return { success: false, error: "Resend API key not configured" } unless ENV["RESEND_API_KEY"].present?
 
     settings = SiteSetting.instance
-    admin_emails = settings.order_notification_emails || [ "shimizutechnology@gmail.com" ]
+    admin_emails = settings.order_notification_emails || [ "admin@shimizu-technology.com" ]
 
     begin
       params = {
@@ -319,7 +319,7 @@ class EmailService
         html: catering_inquiry_notification_html(inquiry)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
       Rails.logger.info "✅ Catering inquiry notification sent (Inquiry ##{inquiry.id})"
       { success: true, message_id: response["id"] }
     rescue Resend::Error => e
@@ -345,7 +345,7 @@ class EmailService
         html: status_update_html(order: order, heading: heading, message: message, color: color)
       }
 
-      response = Resend::Emails.send(params)
+      response = send_email(params)
 
       Rails.logger.info "✅ Status email sent to #{order.customer_email} (#{heading} - Order ##{order.order_number})"
       { success: true, message_id: response["id"] }
@@ -471,6 +471,12 @@ class EmailService
 
   # Configurable from address - uses RESEND_FROM_EMAIL env var
   # Falls back to shimizu-technology.com until three-squares domain is verified on Resend
+  def self.send_email(params)
+    reply_to = ENV["MAILER_REPLY_TO"].presence || "support@shimizu-technology.com"
+    Resend::Emails.send({ reply_to: reply_to }.merge(params))
+  end
+  private_class_method :send_email
+
   def self.from_address
     email = ENV.fetch("RESEND_FROM_EMAIL", "noreply@shimizu-technology.com")
     "Three Squares <#{email}>"
