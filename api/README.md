@@ -284,7 +284,7 @@ See [`docs/SETUP.md`](docs/SETUP.md) for detailed troubleshooting.
 ## 🤝 Need Help?
 
 - **Issues?** Check troubleshooting sections above
-- **Questions?** Ask Leon (shimizutechnology@gmail.com)
+- **Questions?** Ask Leon (leon@shimizu-technology.com)
 
 ---
 

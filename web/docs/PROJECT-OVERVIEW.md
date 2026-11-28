@@ -311,7 +311,7 @@ npm run dev  # http://localhost:5173
 ## Contact
 
 **Developer:** Leon Shimizu  
-**Email:** shimizutechnology@gmail.com  
+**Email:** leon@shimizu-technology.com<br>
 **Client:** Hafaloha (Guam)
 
 ---

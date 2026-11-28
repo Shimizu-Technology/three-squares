@@ -28,7 +28,7 @@ class SiteSetting < ApplicationRecord
       store_email: "sales@bgpacific.com",
       store_phone: "671-646-2652",
       placeholder_image_url: "/images/three-squares-logo.png",
-      order_notification_emails: [ "shimizutechnology@gmail.com" ],
+      order_notification_emails: [ "admin@shimizu-technology.com" ],
       shipping_origin_address: {
         company: "Three Squares",
         street1: "416 Chalan San Antonio",
